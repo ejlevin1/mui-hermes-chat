@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.0 (2026-12-05)
+- `fit={false}` and `maxHeight` on `HermesTranscript` and `HermesChat`: opt out of viewport fit-height; additive.
+
 ## 0.5.0 (2026-11-27)
 - Transcript system rows: dividers and event rows (`role: "system"`, `kind: "divider" | "event"`, `status`, `ts`), `renderStatus` slot, per-message `participant` override; additive, old servers render unchanged.
 - `Role` gains `"system"`; labels gain `dividerLabel` and `eventTime`.

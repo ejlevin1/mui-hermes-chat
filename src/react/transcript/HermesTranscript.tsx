@@ -23,7 +23,10 @@ export interface HermesTranscriptProps {
   onShowFull?: Ctx["onShowFull"];
   onStatus?: (s: TranscriptStatus) => void;
   labels?: Partial<TranscriptLabels>;
-  fit?: { minHeight?: number; bottomGap?: number };
+  /** `false` = no viewport sizing (no window listeners); an object tunes the fit. */
+  fit?: false | { minHeight?: number; bottomGap?: number };
+  /** Fixed cap in px for the card; the message list scrolls inside it. */
+  maxHeight?: number;
   agentBubble?: "plain" | "filled";
   emptyText?: string;
   /** How an event row draws its `status`; default: the raw string. */
@@ -52,7 +55,7 @@ export function layout(list: TranscriptMessage[]): { rows: Row[]; children: Map<
   return { rows, children };
 }
 
-export function HermesTranscript({ feed, participants, live = true, onShowFull, onStatus, labels: lp, fit, agentBubble = "plain", emptyText, renderStatus }: HermesTranscriptProps) {
+export function HermesTranscript({ feed, participants, live = true, onShowFull, onStatus, labels: lp, fit, maxHeight: maxHeightProp, agentBubble = "plain", emptyText, renderStatus }: HermesTranscriptProps) {
   const labels = useMemo<TranscriptLabels>(() => ({ ...defaultTranscriptLabels, ...lp }), [lp]);
   const [messages, setMessages] = useState<TranscriptMessage[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -72,7 +75,8 @@ export function HermesTranscript({ feed, participants, live = true, onShowFull, 
   const prevHeight = useRef(0);
   const onStatusRef = useRef(onStatus);
   onStatusRef.current = onStatus;
-  const { ref: paperRef, maxHeight } = useFitHeight<HTMLDivElement>(fit ?? {});
+  const { ref: paperRef, maxHeight: fitted } = useFitHeight<HTMLDivElement>(fit || {}, fit !== false);
+  const maxHeight = fitted !== undefined && maxHeightProp !== undefined ? Math.min(fitted, maxHeightProp) : (fitted ?? maxHeightProp);
 
   const apply = useCallback((next: TranscriptMessage[], how: "bottom" | "keep" | "follow") => {
     held.current = next;
