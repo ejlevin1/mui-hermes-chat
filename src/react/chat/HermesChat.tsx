@@ -58,7 +58,10 @@ export interface HermesChatProps {
   onTurnEnd?: () => void;
   /** `inline` is the card in place; `sheet` a full-screen dialog behind a button; `auto` = sheet on phones. */
   mode?: "inline" | "sheet" | "auto";
-  fit?: { minHeight?: number; bottomGap?: number };
+  /** `false` = no viewport sizing (no window listeners); an object tunes the fit. */
+  fit?: false | { minHeight?: number; bottomGap?: number };
+  /** Fixed cap in px for the card; the message list scrolls inside it. */
+  maxHeight?: number;
   toolbarActions?: ReactNode;
   /** Called once when a turn's stream is lost (`network`) or detached by the relay (`detached`); the run may continue server-side. */
   onStreamLost?: (info: { code: StreamLostCode }) => void;
@@ -165,7 +168,7 @@ function HistoryBar() {
 }
 
 function Panel(props: PanelProps) {
-  const { urls, target, csrf, history, renderHtml, participants, session, maxMessage, notice, linkedNote, changed, hasEarlier, earlierHref, onTurnEnd, onStreamLost, resetKey, toolbarActions, fit, fitHeight, bubbleOppositeGap, agentBubble = "plain" } = props;
+  const { urls, target, csrf, history, renderHtml, participants, session, maxMessage, notice, linkedNote, changed, hasEarlier, earlierHref, onTurnEnd, onStreamLost, resetKey, toolbarActions, fit, maxHeight: maxHeightProp, fitHeight, bubbleOppositeGap, agentBubble = "plain" } = props;
   const theme = useTheme();
   const bubbles = useMemo(() => bubbleSlotProps(theme, bubbleOppositeGap, agentBubble), [theme, bubbleOppositeGap, agentBubble]);
   const labels = useMemo<ChatLabels>(() => ({ ...defaultChatLabels, ...props.labels }), [props.labels]);
@@ -183,7 +186,8 @@ function Panel(props: PanelProps) {
   const [said, setSaid] = useState("");
   const [tool, setTool] = useState<HermesToolCall | null>(null);
   const scroller = useRef<HTMLElement | null>(null);
-  const { ref, maxHeight } = useFitHeight<HTMLDivElement>(fit, fitHeight);
+  const { ref, maxHeight } = useFitHeight<HTMLDivElement>(fit || {}, fitHeight && fit !== false);
+  const cardMax = fitHeight ? [maxHeight, maxHeightProp].filter((n): n is number => typeof n === "number" && n > 0).reduce<number | undefined>((a, n) => (a === undefined ? n : Math.min(a, n)), undefined) : undefined;
 
   // After New chat the history is gone: an empty first page.
   const page = useMemo(() => (epoch ? { messages: [], cursor: null, hasMore: false } : history), [epoch, history]);
@@ -253,7 +257,7 @@ function Panel(props: PanelProps) {
       ref={ref}
       variant="outlined"
       data-testid="hermes-chat"
-      sx={{ display: "flex", flexDirection: "column", minHeight: 0, minWidth: 0, bgcolor: "background.paper", overflow: "hidden", maxHeight: fitHeight && maxHeight ? maxHeight : undefined, height: fitHeight ? "auto" : "100%" }}
+      sx={{ display: "flex", flexDirection: "column", minHeight: 0, minWidth: 0, bgcolor: "background.paper", overflow: "hidden", maxHeight: cardMax, height: fitHeight ? "auto" : "100%" }}
     >
       <Box
         data-testid="hermes-chat-toolbar"
