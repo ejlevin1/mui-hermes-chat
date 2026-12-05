@@ -48,12 +48,15 @@ import { HermesChat } from "mui-hermes-chat";
 | `hasEarlier?`, `earlierHref?` | boolean / string | link to earlier conversations in the toolbar |
 | `onTurnEnd?` | `() => void` | after each finished turn and after New chat |
 | `mode?` | `inline \| sheet \| auto` | `auto` = sheet on phones |
-| `fit?` | `{ minHeight?, bottomGap? }` | fit the card to the viewport (theme spacing units) |
+| `fit?` | `false \| { minHeight?, bottomGap? }` | fit the card to the viewport (theme spacing units); `false` turns viewport sizing off |
+| `maxHeight?` | number | fixed cap in px; the message list scrolls inside it |
 | `bubbleOppositeGap?` | `number \| string` | min gap on the side opposite the avatar; default avatar size + gutter |
 | `agentBubble?` | `"none" \| "filled"` | agent messages render without a bubble by default; `"filled"` restores the grey bubble |
 | `toolbarActions?` | `ReactNode` | extra toolbar content |
 | `onStreamLost?` | `(info: { code: "network" \| "detached" }) => void` | called once when a turn's stream is lost; see [Long turns](#long-turns) |
 | `resetKey?` | `string \| number` | when it changes after mount, the conversation re-initialises from the current `history` |
+
+**Sizing.** By default the card fits to the bottom of the window. When the page has content below it, use `fit={false}` (no window listeners) and optionally `maxHeight={600}`; the message list scrolls inside the card.
 
 ## Labels
 Pass `labels={{ newChat: "Neuer Chat", ... }}`. Keys come from `ChatLabels` (chat, composer, tools and session-info
@@ -132,6 +135,8 @@ full-width rule with a centred caption (`text`); `kind: "event"` (or no kind) dr
 `renderStatus(status)` (default: the raw string), then `text` (plain text). System rows carry no tools and are never
 subagent groups. `participant` on a user/assistant message overrides that row's display name. Labels: `dividerLabel`,
 `eventTime`.
+
+**Sizing.** `HermesTranscript` accepts the same `fit` and `maxHeight` props: it fits to the window bottom by default; use `fit={false}` plus `maxHeight` when the page has content below it.
 
 ## Use only the core / adapter
 Everything is exported from the root. Without React: `parseChatEvents`, `runTurn`, `sendApproval`, `startOver`,
